@@ -1,2 +1,33 @@
+# Environment
+.env
+.env.*
+*.env
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+.venv/
+venv/
+dist/
+build/
+
+# Database & logs
+*.db
+*.sqlite
+*.sqlite3
+server.log
+*.log
+reports/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

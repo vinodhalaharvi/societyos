@@ -1,0 +1,132 @@
+<svg width="900" height="620" viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+  <rect width="900" height="620" fill="#0a0a0f"/>
+
+  <!-- Layer labels -->
+  <text x="28" y="145" fill="#6a6a8a" font-size="11" transform="rotate(-90,28,145)">BROWSER</text>
+  <text x="28" y="345" fill="#6a6a8a" font-size="11" transform="rotate(-90,28,345)">BACKEND</text>
+  <text x="28" y="545" fill="#6a6a8a" font-size="11" transform="rotate(-90,28,545)">AI / DB</text>
+
+  <!-- LAYER 1: Frontend -->
+  <rect x="56" y="30" width="820" height="170" rx="14" fill="#1a1030" stroke="#7c6af7" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="466" y="54" fill="#a090f0" font-size="13" font-weight="bold" text-anchor="middle">Frontend — index.html</text>
+  <text x="466" y="70" fill="#6a6a8a" font-size="11" text-anchor="middle">served statically from FastAPI · vanilla JS + D3.js</text>
+
+  <rect x="76" y="86" width="170" height="96" rx="8" fill="#16102a" stroke="#7c6af7" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="161" y="112" fill="#c0b0ff" font-size="12" font-weight="bold" text-anchor="middle">D3 force graph</text>
+  <text x="161" y="130" fill="#8070c0" font-size="11" text-anchor="middle">Agent nodes</text>
+  <text x="161" y="146" fill="#8070c0" font-size="11" text-anchor="middle">Edge animations</text>
+  <text x="161" y="162" fill="#8070c0" font-size="11" text-anchor="middle">Reputation badges</text>
+
+  <rect x="264" y="86" width="170" height="96" rx="8" fill="#16102a" stroke="#7c6af7" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="349" y="112" fill="#c0b0ff" font-size="12" font-weight="bold" text-anchor="middle">Timeline</text>
+  <text x="349" y="130" fill="#8070c0" font-size="11" text-anchor="middle">Round scrubber</text>
+  <text x="349" y="146" fill="#8070c0" font-size="11" text-anchor="middle">Replay / live mode</text>
+  <text x="349" y="162" fill="#8070c0" font-size="11" text-anchor="middle">Time machine</text>
+
+  <rect x="452" y="86" width="150" height="96" rx="8" fill="#16102a" stroke="#7c6af7" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="527" y="112" fill="#c0b0ff" font-size="12" font-weight="bold" text-anchor="middle">Feed</text>
+  <text x="527" y="130" fill="#8070c0" font-size="11" text-anchor="middle">SSE events</text>
+  <text x="527" y="146" fill="#8070c0" font-size="11" text-anchor="middle">Live dialogue</text>
+  <text x="527" y="162" fill="#8070c0" font-size="11" text-anchor="middle">Vote results</text>
+
+  <rect x="620" y="86" width="236" height="96" rx="8" fill="#16102a" stroke="#7c6af7" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="738" y="112" fill="#c0b0ff" font-size="12" font-weight="bold" text-anchor="middle">Rule editor</text>
+  <text x="738" y="130" fill="#8070c0" font-size="11" text-anchor="middle">Markdown rules</text>
+  <text x="738" y="146" fill="#8070c0" font-size="11" text-anchor="middle">Quick snippets</text>
+  <text x="738" y="162" fill="#8070c0" font-size="11" text-anchor="middle">Injected as system prompt</text>
+
+  <!-- Arrows: Frontend ↔ Backend -->
+  <line x1="200" y1="200" x2="200" y2="240" stroke="#7c6af7" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="208" y="225" fill="#7c6af7" font-size="10">POST /api/runs</text>
+  <line x1="350" y1="240" x2="350" y2="200" stroke="#6af7b8" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="358" y="225" fill="#6af7b8" font-size="10">SSE stream</text>
+  <line x1="500" y1="200" x2="500" y2="240" stroke="#7c6af7" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="508" y="225" fill="#7c6af7" font-size="10">GET /replay</text>
+
+  <!-- LAYER 2: Backend -->
+  <rect x="56" y="240" width="820" height="185" rx="14" fill="#0f2020" stroke="#1d9e75" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="466" y="264" fill="#60d0a0" font-size="13" font-weight="bold" text-anchor="middle">FastAPI backend</text>
+  <text x="466" y="280" fill="#6a6a8a" font-size="11" text-anchor="middle">Python 3.10+ · uvicorn · async · SSE streaming</text>
+
+  <rect x="76" y="294" width="140" height="114" rx="8" fill="#0a1a14" stroke="#1d9e75" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="146" y="318" fill="#60d0a0" font-size="12" font-weight="bold" text-anchor="middle">Router</text>
+  <text x="146" y="336" fill="#409070" font-size="10" text-anchor="middle">POST /runs</text>
+  <text x="146" y="352" fill="#409070" font-size="10" text-anchor="middle">GET /replay</text>
+  <text x="146" y="368" fill="#409070" font-size="10" text-anchor="middle">GET /report</text>
+  <text x="146" y="384" fill="#409070" font-size="10" text-anchor="middle">GET /reputation</text>
+  <text x="146" y="400" fill="#409070" font-size="10" text-anchor="middle">GET /health</text>
+
+  <rect x="232" y="294" width="140" height="114" rx="8" fill="#0a1a14" stroke="#1d9e75" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="302" y="318" fill="#60d0a0" font-size="12" font-weight="bold" text-anchor="middle">Runner</text>
+  <text x="302" y="336" fill="#409070" font-size="10" text-anchor="middle">Persists every event</text>
+  <text x="302" y="352" fill="#409070" font-size="10" text-anchor="middle">to SQLite</text>
+  <text x="302" y="368" fill="#409070" font-size="10" text-anchor="middle">Streams SSE</text>
+  <text x="302" y="384" fill="#409070" font-size="10" text-anchor="middle">to browser</text>
+
+  <rect x="388" y="294" width="150" height="114" rx="8" fill="#0a1a14" stroke="#1d9e75" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="463" y="318" fill="#60d0a0" font-size="12" font-weight="bold" text-anchor="middle">Coordinator</text>
+  <text x="463" y="336" fill="#409070" font-size="10" text-anchor="middle">Decompose task</text>
+  <text x="463" y="352" fill="#409070" font-size="10" text-anchor="middle">Parallel agents</text>
+  <text x="463" y="368" fill="#409070" font-size="10" text-anchor="middle">Conflict + debate</text>
+  <text x="463" y="384" fill="#409070" font-size="10" text-anchor="middle">Vote + synthesize</text>
+
+  <rect x="554" y="294" width="300" height="114" rx="8" fill="#0a1a14" stroke="#1d9e75" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="704" y="318" fill="#60d0a0" font-size="12" font-weight="bold" text-anchor="middle">Agent pool (BaseAgent × N)</text>
+  <text x="704" y="336" fill="#409070" font-size="10" text-anchor="middle">System prompt = rules + role + personality</text>
+  <text x="704" y="352" fill="#409070" font-size="10" text-anchor="middle">Memory: none | short_term | episodic</text>
+  <text x="704" y="368" fill="#409070" font-size="10" text-anchor="middle">Voting weight from config</text>
+  <text x="704" y="384" fill="#409070" font-size="10" text-anchor="middle">→ returns Proposal JSON</text>
+
+  <!-- Arrows: Backend → AI/DB -->
+  <line x1="302" y1="408" x2="302" y2="450" stroke="#1d9e75" stroke-width="1.5" marker-end="url(#arr3)"/>
+  <text x="310" y="436" fill="#1d9e75" font-size="10">INSERT events</text>
+  <line x1="170" y1="450" x2="170" y2="408" stroke="#6af7b8" stroke-width="1.5" marker-end="url(#arr2)"/>
+  <text x="72" y="436" fill="#6af7b8" font-size="10">SELECT replay</text>
+  <line x1="704" y1="408" x2="704" y2="450" stroke="#1d9e75" stroke-width="1.5" marker-end="url(#arr3)"/>
+  <text x="712" y="436" fill="#1d9e75" font-size="10">chat(messages)</text>
+
+  <!-- LAYER 3: SQLite -->
+  <rect x="56" y="450" width="380" height="150" rx="14" fill="#1a1200" stroke="#ba7517" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="246" y="474" fill="#d0a030" font-size="13" font-weight="bold" text-anchor="middle">SQLite (WAL mode)</text>
+  <text x="246" y="490" fill="#6a6a8a" font-size="11" text-anchor="middle">societyos.db · async reads + sync writes</text>
+
+  <rect x="76" y="502" width="150" height="82" rx="8" fill="#100e00" stroke="#ba7517" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="151" y="524" fill="#d0a030" font-size="12" font-weight="bold" text-anchor="middle">Tables</text>
+  <text x="151" y="542" fill="#907020" font-size="10" text-anchor="middle">runs · events · votes</text>
+  <text x="151" y="558" fill="#907020" font-size="10" text-anchor="middle">reports · reputation</text>
+
+  <rect x="244" y="502" width="172" height="82" rx="8" fill="#100e00" stroke="#ba7517" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="330" y="524" fill="#d0a030" font-size="12" font-weight="bold" text-anchor="middle">Time machine</text>
+  <text x="330" y="542" fill="#907020" font-size="10" text-anchor="middle">up_to_round=N</text>
+  <text x="330" y="558" fill="#907020" font-size="10" text-anchor="middle">→ replay any run</text>
+  <text x="330" y="574" fill="#907020" font-size="10" text-anchor="middle">agent reputation</text>
+
+  <!-- LAYER 3: Qwen -->
+  <rect x="456" y="450" width="420" height="150" rx="14" fill="#1a0a08" stroke="#993c1d" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="666" y="474" fill="#e07050" font-size="13" font-weight="bold" text-anchor="middle">Qwen Cloud — Alibaba</text>
+  <text x="666" y="490" fill="#6a6a8a" font-size="11" text-anchor="middle">OpenAI-compatible API · qwen-plus · streaming</text>
+
+  <rect x="476" y="502" width="180" height="82" rx="8" fill="#100604" stroke="#993c1d" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="566" y="524" fill="#e07050" font-size="12" font-weight="bold" text-anchor="middle">Each agent call</text>
+  <text x="566" y="542" fill="#904030" font-size="10" text-anchor="middle">system prompt + context</text>
+  <text x="566" y="558" fill="#904030" font-size="10" text-anchor="middle">→ Proposal JSON</text>
+
+  <rect x="674" y="502" width="182" height="82" rx="8" fill="#100604" stroke="#993c1d" stroke-width="0.8" stroke-opacity="0.6"/>
+  <text x="765" y="524" fill="#e07050" font-size="12" font-weight="bold" text-anchor="middle">Config-driven</text>
+  <text x="765" y="542" fill="#904030" font-size="10" text-anchor="middle">YAML society rules</text>
+  <text x="765" y="558" fill="#904030" font-size="10" text-anchor="middle">injected as prompt</text>
+  <text x="765" y="574" fill="#904030" font-size="10" text-anchor="middle">prefix for every agent</text>
+
+  <!-- Arrow markers -->
+  <defs>
+    <marker id="arr"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#7c6af7" stroke-width="1.5"/>
+    </marker>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#6af7b8" stroke-width="1.5"/>
+    </marker>
+    <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#1d9e75" stroke-width="1.5"/>
+    </marker>
+  </defs>
+</svg>
