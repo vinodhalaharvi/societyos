@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SocietyOS</title>
+<title>SocietyOS v2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
@@ -469,6 +469,7 @@ main { display: flex; flex-direction: column; overflow: hidden; background: var(
     <div class="tab" data-tab="rules" onclick="switchTab('rules')">Rules</div>
     <div class="tab" data-tab="bench" onclick="switchTab('bench')">Bench</div>
     <div class="tab" data-tab="audit" onclick="switchTab('audit')">Audit</div>
+    <div class="tab" data-tab="compare" onclick="switchTab('compare')">Compare</div>
   </div>
 
   <!-- FEED TAB -->
@@ -550,7 +551,37 @@ main { display: flex; flex-direction: column; overflow: hidden; background: var(
       </div>
     </div>
   </div>
-</div>
+
+  <!-- COMPARE TAB -->
+  <div class="tab-panel" id="tab-compare">
+    <div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:10px;color:var(--text3);line-height:1.5;">Run the same task twice then compare.</div>
+      <div style="font-size:9px;font-family:Space Mono,monospace;letter-spacing:2px;color:var(--text3);text-transform:uppercase;">Run A</div>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <input id="cmp-a" type="text" placeholder="run ID…" style="flex:1;background:var(--s3);border:1px solid var(--border2);border-radius:6px;padding:6px 9px;color:var(--text);font-family:Space Mono,monospace;font-size:10px;outline:none;" />
+        <button onclick="useCurrentRun('a')" style="padding:6px 9px;background:transparent;border:1px solid var(--border2);border-radius:6px;color:var(--text3);font-family:Space Mono,monospace;font-size:9px;cursor:pointer;white-space:nowrap;">use current</button>
+      </div>
+      <div style="font-size:9px;font-family:Space Mono,monospace;letter-spacing:2px;color:var(--text3);text-transform:uppercase;">Run B</div>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <input id="cmp-b" type="text" placeholder="run ID…" style="flex:1;background:var(--s3);border:1px solid var(--border2);border-radius:6px;padding:6px 9px;color:var(--text);font-family:Space Mono,monospace;font-size:10px;outline:none;" />
+        <button onclick="useCurrentRun('b')" style="padding:6px 9px;background:transparent;border:1px solid var(--border2);border-radius:6px;color:var(--text3);font-family:Space Mono,monospace;font-size:9px;cursor:pointer;white-space:nowrap;">use current</button>
+      </div>
+      <button onclick="loadCompare()" style="padding:8px;background:var(--accent);border:none;border-radius:7px;color:white;font-family:Space Mono,monospace;font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer;">COMPARE →</button>
+      <div id="cmp-error" style="font-size:10px;color:var(--danger-lt);font-family:Space Mono,monospace;display:none;"></div>
+      <div id="cmp-results" style="display:none;flex-direction:column;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div id="cmp-stats-a" style="background:var(--s2);border:1px solid var(--border);border-top:2px solid var(--accent);border-radius:8px;padding:8px;"></div>
+          <div id="cmp-stats-b" style="background:var(--s2);border:1px solid var(--border);border-top:2px solid var(--accent2);border-radius:8px;padding:8px;"></div>
+        </div>
+        <div id="cmp-bars" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div style="font-size:9px;font-family:Space Mono,monospace;letter-spacing:2px;color:var(--text3);text-transform:uppercase;">Report diff <span style="color:var(--accent-lt);text-transform:none;letter-spacing:0;">purple = unique lines</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div id="cmp-report-a" style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:9px;color:var(--text2);line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:200px;overflow-y:auto;"></div>
+          <div id="cmp-report-b" style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:9px;color:var(--text2);line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:200px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
 <!-- GALLERY MODAL -->
 <div id="gallery-overlay" onclick="closeGalleryIfBg(event)">
@@ -902,7 +933,7 @@ function handleEvent(ev) {
     return;
   }
   if (type === 'run_start') {
-    if (ev.run_id) { S.runId=ev.run_id; document.getElementById('share-btn').disabled=false; }
+    if (ev.metadata?.run_id) { S.runId=ev.metadata.run_id; document.getElementById('share-btn').disabled=false; }
     updateTimeline(0,0);
   }
   if (type === 'round_start') {
@@ -1319,7 +1350,167 @@ function setBenchmark(soc,single){document.getElementById('s-score').textContent
 function setStatus(text,active){document.getElementById('status-text').textContent=text;document.getElementById('pulse').classList.toggle('active',active);}
 function setRunning(v){document.getElementById('run-btn').disabled=v;document.getElementById('gen-btn').disabled=v;document.getElementById('run-btn').textContent=v?'⟳ RUNNING…':'▶ RUN';setStatus(v?'RUNNING':'READY',v);}
 
+
 // ══════════════════════════════════════════════
+// COMPARE
+// ══════════════════════════════════════════════
+function useCurrentRun(slot) {
+  if (!S.runId) { alert('No run completed yet.'); return; }
+  document.getElementById(`cmp-${slot}`).value = S.runId;
+}
+
+async function loadCompare() {
+  const a = document.getElementById('cmp-a').value.trim();
+  const b = document.getElementById('cmp-b').value.trim();
+  const errEl = document.getElementById('cmp-error');
+  const resultsEl = document.getElementById('cmp-results');
+  errEl.style.display = 'none';
+  resultsEl.style.display = 'none';
+
+  if (!a || !b) { errEl.textContent = 'Paste both run IDs first.'; errEl.style.display='block'; return; }
+  if (a === b)  { errEl.textContent = 'Run IDs must be different.'; errEl.style.display='block'; return; }
+
+  try {
+    const res = await fetch(`/api/runs/compare?run_id_a=${a}&run_id_b=${b}`);
+    if (!res.ok) throw new Error((await res.json()).detail || 'Not found');
+    const data = await res.json();
+    renderCompare(data);
+    resultsEl.style.display = 'flex';
+  } catch(e) {
+    errEl.textContent = '✗ ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+function renderCompare(data) {
+  const { a, b } = data;
+
+  // Stats cards
+  function statsHtml(side, label) {
+    const s = side.summary;
+    const task = (side.run.task || '').slice(0, 60);
+    return `
+      <div style="font-size:9px;font-family:Space Mono,monospace;color:var(--accent-lt);margin-bottom:4px">${label}</div>
+      <div style="font-size:10px;color:var(--text3);margin-bottom:6px">${task}${task.length===60?'…':''}</div>
+      <div style="font-size:10px;font-family:Space Mono,monospace;color:var(--text2)">
+        ${s.rounds} rounds · ${s.total_proposals} proposals · avg conf ${(s.avg_confidence*100).toFixed(0)}%
+      </div>
+      <div style="font-size:9px;color:var(--text3);margin-top:4px">${(s.agents||[]).join(', ')}</div>`;
+  }
+  document.getElementById('cmp-stats-a').innerHTML = statsHtml(a, 'RUN A');
+  document.getElementById('cmp-stats-b').innerHTML = statsHtml(b, 'RUN B');
+
+  // Metric bars
+  const metrics = [
+    { label: 'Proposals', va: a.summary.total_proposals, vb: b.summary.total_proposals },
+    { label: 'Avg confidence', va: Math.round(a.summary.avg_confidence*100), vb: Math.round(b.summary.avg_confidence*100) },
+    { label: 'Rounds', va: a.summary.rounds, vb: b.summary.rounds },
+  ];
+  const barsEl = document.getElementById('cmp-bars');
+  barsEl.innerHTML = metrics.map(m => {
+    const max = Math.max(m.va, m.vb, 1);
+    const pctA = Math.round(m.va/max*100);
+    const pctB = Math.round(m.vb/max*100);
+    const winA = m.va >= m.vb;
+    return `<div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;justify-content:space-between;font-size:9px;font-family:Space Mono,monospace;color:var(--text3)">
+        <span>${m.label}</span><span>${m.va} vs ${m.vb}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="height:6px;background:var(--s3);border-radius:3px;overflow:hidden">
+          <div style="height:100%;width:${pctA}%;background:${winA?'var(--accent)':'var(--text3)'};border-radius:3px;transition:width 0.8s ease"></div>
+        </div>
+        <div style="height:6px;background:var(--s3);border-radius:3px;overflow:hidden">
+          <div style="height:100%;width:${pctB}%;background:${!winA?'var(--accent)':'var(--text3)'};border-radius:3px;transition:width 0.8s ease"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Reports — highlight lines unique to each
+  function diffHighlight(textA, textB) {
+    const linesA = textA.split('\n');
+    const linesB = new Set(textB.split('\n'));
+    return linesA.map(line => {
+      const unique = line.trim() && !linesB.has(line);
+      return unique ? `<span style="background:#7c3aed22;border-left:2px solid var(--accent);padding-left:4px;display:block">${escHtml(line)}</span>` : `<span style="display:block">${escHtml(line)}</span>`;
+    }).join('');
+  }
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  document.getElementById('cmp-report-a').innerHTML = diffHighlight(a.report || '(no report)', b.report || '');
+  document.getElementById('cmp-report-b').innerHTML = diffHighlight(b.report || '(no report)', a.report || '');
+}
+
+// ══════════════════════════════════════════════
+
+// ══════════════════════════════════════════════
+// COMPARE
+// ══════════════════════════════════════════════
+function useCurrentRun(slot) {
+  if (!S.runId) { alert('No run completed yet.'); return; }
+  document.getElementById(`cmp-${slot}`).value = S.runId;
+}
+
+async function loadCompare() {
+  const a = document.getElementById('cmp-a').value.trim();
+  const b = document.getElementById('cmp-b').value.trim();
+  const errEl = document.getElementById('cmp-error');
+  const resultsEl = document.getElementById('cmp-results');
+  errEl.style.display = 'none';
+  resultsEl.style.display = 'none';
+  if (!a || !b) { errEl.textContent = 'Paste both run IDs first.'; errEl.style.display='block'; return; }
+  if (a === b)  { errEl.textContent = 'Run IDs must be different.'; errEl.style.display='block'; return; }
+  try {
+    const res = await fetch(`/api/runs/compare?run_id_a=${a}&run_id_b=${b}`);
+    if (!res.ok) throw new Error((await res.json()).detail || 'Not found');
+    renderCompare(await res.json());
+    resultsEl.style.display = 'flex';
+  } catch(e) { errEl.textContent = '✗ ' + e.message; errEl.style.display='block'; }
+}
+
+function renderCompare(data) {
+  const { a, b } = data;
+  function statsHtml(side, label) {
+    const s = side.summary;
+    const task = (side.run.task || '').slice(0, 60);
+    return `<div style="font-size:9px;font-family:Space Mono,monospace;color:var(--accent-lt);margin-bottom:4px">${label}</div>
+      <div style="font-size:10px;color:var(--text3);margin-bottom:6px">${task}${task.length===60?'…':''}</div>
+      <div style="font-size:10px;font-family:Space Mono,monospace;color:var(--text2)">${s.rounds} rounds · ${s.total_proposals} proposals · avg conf ${(s.avg_confidence*100).toFixed(0)}%</div>
+      <div style="font-size:9px;color:var(--text3);margin-top:4px">${(s.agents||[]).join(', ')}</div>`;
+  }
+  document.getElementById('cmp-stats-a').innerHTML = statsHtml(a, 'RUN A');
+  document.getElementById('cmp-stats-b').innerHTML = statsHtml(b, 'RUN B');
+  const metrics = [
+    { label: 'Proposals', va: a.summary.total_proposals, vb: b.summary.total_proposals },
+    { label: 'Avg confidence %', va: Math.round(a.summary.avg_confidence*100), vb: Math.round(b.summary.avg_confidence*100) },
+    { label: 'Rounds', va: a.summary.rounds, vb: b.summary.rounds },
+  ];
+  document.getElementById('cmp-bars').innerHTML = metrics.map(m => {
+    const max = Math.max(m.va, m.vb, 1);
+    const pctA = Math.round(m.va/max*100), pctB = Math.round(m.vb/max*100);
+    const winA = m.va >= m.vb;
+    return `<div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;justify-content:space-between;font-size:9px;font-family:Space Mono,monospace;color:var(--text3)"><span>${m.label}</span><span>${m.va} vs ${m.vb}</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="height:6px;background:var(--s3);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pctA}%;background:${winA?'var(--accent)':'var(--text3)'};border-radius:3px;transition:width 0.8s ease"></div></div>
+        <div style="height:6px;background:var(--s3);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pctB}%;background:${!winA?'var(--accent)':'var(--text3)'};border-radius:3px;transition:width 0.8s ease"></div></div>
+      </div></div>`;
+  }).join('');
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function diffHighlight(textA, textB) {
+    const linesB = new Set(textB.split('\n'));
+    return textA.split('\n').map(line => {
+      const unique = line.trim() && !linesB.has(line);
+      return unique
+        ? `<span style="background:#7c3aed22;border-left:2px solid var(--accent);padding-left:4px;display:block">${escHtml(line)}</span>`
+        : `<span style="display:block">${escHtml(line)}</span>`;
+    }).join('');
+  }
+  document.getElementById('cmp-report-a').innerHTML = diffHighlight(a.report||'(no report)', b.report||'');
+  document.getElementById('cmp-report-b').innerHTML = diffHighlight(b.report||'(no report)', a.report||'');
+}
+
 // INIT
 // ══════════════════════════════════════════════
 window.addEventListener('load',()=>{

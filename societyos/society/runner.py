@@ -19,6 +19,8 @@ async def run_society(config: SocietyConfig, task: str) -> AsyncIterator[RunEven
     coordinator = Coordinator(config)
     try:
         async for event in coordinator.run(task):
+            if event.event_type == "run_start":
+                event.metadata["run_id"] = run_id
             await insert_event(
                 run_id=run_id, round_num=event.round, event_type=event.event_type,
                 from_agent=event.from_agent, to_agent=event.to_agent,
