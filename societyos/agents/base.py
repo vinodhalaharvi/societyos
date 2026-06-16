@@ -15,6 +15,7 @@ class RoundContext:
     blackboard: dict = field(default_factory=dict)
     prior_proposals: list[Proposal] = field(default_factory=list)
     instructions: str = ""
+    agent_names: list[str] = field(default_factory=list)
 
 
 class BaseAgent:
@@ -45,23 +46,44 @@ class BaseAgent:
     def _build_user_message(self, context: RoundContext) -> str:
         parts: list[str] = []
         parts.append(f"## Task\n{context.task}")
+
+        if context.agent_names:
+            others = [n for n in context.agent_names if n != self.name]
+            if others:
+                parts.append(
+                    f"## Fellow agents in this society\n"
+                    + "\n".join(f"- {n}" for n in others)
+                    + "\nYou may address any of them directly by name in your proposal "
+                      "using the 'addressed_to' field."
+                )
+
         if context.prior_proposals:
             parts.append("## What other agents have proposed so far")
             for p in context.prior_proposals:
+                addressed = f" → addressing {p.addressed_to}" if getattr(p, "addressed_to", None) else ""
                 parts.append(
-                    f"**{p.agent}** (round {p.round}, confidence {p.confidence:.2f}):\n"
+                    f"**{p.agent}** (round {p.round}, confidence {p.confidence:.2f}){addressed}:\n"
                     f"{p.claim}\nReasoning: {p.reasoning}"
                 )
+
         if context.blackboard:
             parts.append("## Shared blackboard (agreed facts so far)")
             for key, value in context.blackboard.items():
                 parts.append(f"- {key}: {value}")
+
         memory_summary = self.memory.format_for_prompt(n=5)
         if memory_summary != "No prior memory.":
             parts.append(f"## Your memory from earlier rounds\n{memory_summary}")
+
         if context.instructions:
             parts.append(f"## Special instructions for this round\n{context.instructions}")
-        parts.append("Now respond with your JSON proposal. Remember: only a raw JSON object, no markdown fences.")
+
+        parts.append(
+            "Now respond with your JSON proposal. "
+            "You may optionally set 'addressed_to' to another agent's name if you are "
+            "directly responding to or challenging them.\n"
+            "Remember: only a raw JSON object, no markdown fences."
+        )
         return "\n\n".join(parts)
 
     def __repr__(self) -> str:

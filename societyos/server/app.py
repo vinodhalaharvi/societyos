@@ -10,6 +10,7 @@ import os
 from ..db.migrations import run_migrations
 from ..db.connection import get_db
 from .. import __version__
+from ..settings import settings
 
 
 @asynccontextmanager
@@ -80,7 +81,7 @@ async def get_settings():
     for row in rows:
         k, v = row["key"], row["value"]
         if "key" in k:
-            v = v[:6] + "…" + v[-4:] if len(v) > 12 else "***"
+            v = v[:6] + "..." + v[-4:] if len(v) > 12 else "***"
         result[k] = v
     return result
 
@@ -92,7 +93,7 @@ class ChartRequest(BaseModel):
 
 @app.post("/api/chart")
 async def generate_chart(req: ChartRequest):
-    from ..qwen_client import get_client
+    from ..qwen_client import _client
     prompt = f"""You are a data visualization expert. Given the following agent activity summary from a multi-agent debate, generate a MINIMAL self-contained HTML snippet (no external scripts) that renders a beautiful dark-themed bar chart showing participation by agent.
 
 Agent activity:
@@ -107,9 +108,9 @@ Requirements:
 - Animate bars in on load using CSS transitions.
 - Return ONLY the HTML snippet, no markdown fences, no explanations."""
     try:
-        client = get_client()
+        client = _client()
         response = await client.chat.completions.create(
-            model=client.model,
+            model=settings.qwen_model,
             messages=[{"role": "user", "content": prompt}],
             max_tokens=1200,
             temperature=0.3,
